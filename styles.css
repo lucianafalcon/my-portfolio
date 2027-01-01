@@ -439,17 +439,16 @@ body.night .lang-select {
 }
 
 .video-wrapper {
-  position: relative;
+  width: 100%;
+  max-width: 280px; /* En vez de ocupar toda la columna, probá entre 260px y 300px */
+  margin: 0 auto; /* Lo centra dentro de la columna derecha */
   border-radius: 16px;
   overflow: hidden;
-  aspect-ratio: 9 / 16; /* o 3 / 4 si lo querés un poco más bajo */
-  background: #000;
 }
 
 .video-wrapper video {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: block;
 }
 
