@@ -27,7 +27,9 @@ body {
   color: var(--text);
   font-family: "DM Sans", sans-serif;
   line-height: 1.45;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
   padding: 2rem 1.25rem 4rem;
 }
 
@@ -121,7 +123,9 @@ nav a.active {
   flex-direction: column;
   justify-content: space-between;
   padding: 1.25rem;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .work:hover .preview {
@@ -329,7 +333,9 @@ body.night .lang-select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .socials a:hover {
@@ -459,7 +465,7 @@ body.night .lang-select {
   backdrop-filter: blur(6px);
   color: #fff;
   font-size: 0.78rem;
-  font-family: 'DM Sans', sans-serif;
+  font-family: "DM Sans", sans-serif;
   text-decoration: none;
   border-radius: 999px;
   transition: background 0.15s ease;
