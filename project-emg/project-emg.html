@@ -50,23 +50,26 @@
           </div>
 
           <p data-i18n="p1_detail_1">
-            The designed Twin-T Notch filter is a band-reject filter cascaded
-            with a low-pass stage. Its main function is to eliminate a specific
-            frequency at 79.5 Hz, allowing the rest of the signal to pass while
-            attenuating frequencies above ~955 Hz due to the low-pass response.
+            This embedded system acquires and processes dual-channel
+            electromyography (EMG) signals in real time using non-invasive
+            surface electrodes and AD8232 analog front-ends. Built on a
+            bare-metal STM32 NUCLEO-F103RB, it samples above 1 kHz and applies
+            an 8-sample moving average with hysteresis thresholding to reliably
+            detect muscle contractions.
           </p>
           <p data-i18n="p1_detail_2">
-            This type of filter is particularly useful in cardiac monitoring
-            devices, such as electrocardiographs (ECG), where power line
-            interference or muscle noise can degrade signal quality. By tuning
-            the notch components, the signal can be cleaned—enhancing monitoring
-            accuracy and diagnostic reliability.
+            Designed for human-machine interfaces, rehabilitation, and
+            prosthetic control, the system bridges local feedback with remote
+            monitoring. Processed data is displayed on a 16x2 LCD with guided
+            user calibration and buzzer alerts, while an ESP32 streams both
+            channels wirelessly over WiFi via WebSockets to a live
+            HTML/JavaScript dashboard.
           </p>
           <p data-i18n="p1_detail_3">
-            Validated analytically via Laplace, simulated in MATLAB and LTspice,
-            and fabricated on a custom PCB using TL081 op-amps. On the bench,
-            the physical circuit attenuated the notch down to -10.88 dB at 65 Hz
-            (vs. -29 dB simulated at 79.5 Hz) due to real component tolerances.
+            Running on custom bare-metal C firmware with UART linking both
+            microcontrollers, the complete pipeline operates at ~7.29% CPU load
+            and ~14.5 mA power consumption—achieving under 50 ms detection
+            latency on real hardware.
           </p>
 
           <div class="project-links">
