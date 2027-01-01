@@ -439,6 +439,7 @@ body.night .lang-select {
 }
 
 .video-wrapper {
+  position: relative;
   width: 100%;
   max-width: 280px; /* En vez de ocupar toda la columna, probá entre 260px y 300px */
   margin: 0 auto; /* Lo centra dentro de la columna derecha */
@@ -454,8 +455,9 @@ body.night .lang-select {
 
 .ig-badge {
   position: absolute;
-  bottom: 12px;
+  bottom: 12px; /* Si usás 'controls' en el video y la barra tapa el botón, subilo a 48px */
   left: 12px;
+  z-index: 10;
   display: inline-flex;
   align-items: center;
   gap: 6px;
