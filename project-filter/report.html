@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe: Filtro Notch Twin-T Pasa bajos — Luciana Falcon</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦅</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    .report-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border, #e5e2dc);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .report-header .brand {
+      font-family: 'Newsreader', serif;
+      font-size: 1.35rem;
+      text-decoration: none;
+      color: var(--text, #1c1b18);
+    }
+
+    .report-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .report-nav a {
+      text-decoration: none;
+      color: var(--muted, #66635b);
+      font-size: 0.92rem;
+    }
+
+    .report-nav a.active,
+    .report-nav a:hover {
+      color: var(--text, #1c1b18);
+    }
+
+    .pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid var(--border, #d8d4cc);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text, #1c1b18) !important;
+      background: transparent;
+      transition: background 0.15s ease;
+    }
+
+    .pdf-btn:hover {
+      background: rgba(128, 128, 128, 0.08);
+    }
+
+    /* Bloque de título alineado con la columna de contenido */
+    .report-hero {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 2.75rem;
+      padding: 2rem 0 1.75rem;
+      border-bottom: 1px solid var(--border, #e5e2dc);
+      margin-bottom: 2.25rem;
+      align-items: start;
+    }
+
+    .back-link {
+      font-size: 0.85rem;
+      color: var(--muted, #66635b);
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: var(--text, #1c1b18);
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted, #66635b);
+      margin-bottom: 0.5rem;
+    }
+
+    .report-title {
+      font-family: 'Newsreader', serif;
+      font-weight: 400;
+      font-size: clamp(2rem, 3.2vw, 2.65rem);
+      line-height: 1.15;
+      margin: 0 0 0.6rem;
+    }
+
+    .report-subtitle {
+      font-size: 1rem;
+      color: var(--muted, #57544d);
+      margin: 0 0 0.6rem;
+      line-height: 1.5;
+    }
+
+    .report-meta {
+      font-size: 0.82rem;
+      color: var(--muted, #767269);
+    }
+
+    /* Layout de 2 columnas: Índice fijo | Contenido completo con figuras */
+    .report-grid {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 2.75rem;
+      align-items: start;
+    }
+
+    .report-toc {
+      position: sticky;
+      top: 1.75rem;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .report-toc strong {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted, #767269);
+      margin-bottom: 0.65rem;
+    }
+
+    .report-toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .report-toc li {
+      margin-bottom: 0.25rem;
+    }
+
+    .report-toc ul ul {
+      padding-left: 0.75rem;
+      margin-top: 0.2rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .report-toc a {
+      display: block;
+      padding: 0.18rem 0 0.18rem 0.75rem;
+      border-left: 2px solid transparent;
+      color: var(--muted, #6b675e);
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .report-toc a:hover,
+    .report-toc a.toc-active {
+      color: var(--text, #1c1b18);
+      border-left-color: var(--text, #1c1b18);
+      font-weight: 500;
+    }
+
+    .report-body {
+      max-width: 800px;
+      font-size: 0.97rem;
+      line-height: 1.75;
+    }
+
+    .report-body h2 {
+      font-family: 'Newsreader', serif;
+      font-weight: 500;
+      font-size: 1.6rem;
+      margin: 2.75rem 0 0.85rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border, #e5e2dc);
+      scroll-margin-top: 1.5rem;
+    }
+
+    .report-body h2:first-of-type {
+      margin-top: 0;
+    }
+
+    .report-body h3 {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 1.12rem;
+      margin: 2rem 0 0.6rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .report-body h4 {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.98rem;
+      margin: 1.5rem 0 0.45rem;
+    }
+
+    .math-block {
+      overflow-x: auto;
+      padding: 0.55rem 0;
+      margin: 0.4rem 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.25rem 0;
+    }
+
+    .report-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .report-body th,
+    .report-body td {
+      border: 1px solid var(--border, #dcd8d0);
+      padding: 0.45rem 0.55rem;
+      text-align: center;
+    }
+
+    .report-body th {
+      background: rgba(128, 128, 128, 0.07);
+      font-weight: 500;
+    }
+
+    .fig-card {
+      margin: 1.65rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--border, #e2ded6);
+      border-radius: 8px;
+      background: var(--card-bg, rgba(255, 255, 255, 0.45));
+      text-align: center;
+    }
+
+    .fig-card img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
+
+    .fig-card figcaption {
+      font-size: 0.82rem;
+      color: var(--muted, #66635b);
+      margin-top: 0.55rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 900px) {
+      .report-hero,
+      .report-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .report-toc {
+        position: static;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--border, #e2ded6);
+        border-radius: 8px;
+      }
+      .report-toc a {
+        border-left: none;
+        padding-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="report-container">
+    <header class="report-header">
+      <a href="../index.html" class="brand">Luciana Falcon</a>
+      <nav class="report-nav">
+        <a href="../index.html" class="active" data-i18n="nav_projects">Projects</a>
+        <a href="../about.html" data-i18n="nav_about">About</a>
+      </nav>
+    </header>
+
+    <div class="report-hero">
+      <div>
+        <a href="project-filter.html" class="back-link">← Back to project</a>
+      </div>
+      <div>
+        <div class="eyebrow"></div>
+        <h1 class="report-title">Filtro Notch Twin-T Pasa bajos</h1>
+        <p class="report-subtitle">
+          Eliminacion de interfeencia en 79.5 Hz para señales de ECG:
+          determinación analítica, simulación y fabricación del PCB.
+        </p>
+        <div class="report-meta">
+          Por Falcon Luciana, 2025
+        </div>
+      </div>
+    </div>
+
+    <div class="report-grid">
+      <!-- COLUMNA 1: ÍNDICE FIJO -->
+      <aside class="report-toc" aria-label="Índice del informe">
+        <strong>Índice</strong>
+        <ul>
+          <li>
+            <a href="#sec1" class="toc-active">1. Determinación del Filtro</a>
+            <ul>
+              <li><a href="#sec1-1">1.1. Función transferencia</a></li>
+              <li><a href="#sec1-2">1.2. Impulso, Escalón y Seno</a></li>
+              <li><a href="#sec1-3">1.3. El circuito</a></li>
+              <li><a href="#sec1-4">1.4. Componentes</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#sec2">2. Simulaciones</a>
+            <ul>
+              <li><a href="#sec2-1">2.1. Respuestas analíticas</a></li>
+              <li><a href="#sec2-2">2.2. MATLAB y LTspice</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#sec3">3. Implementación</a>
+            <ul>
+              <li><a href="#sec3-1">3.1. Armado experimental</a></li>
+              <li><a href="#sec3-2">3.2. Medición</a></li>
+            </ul>
+          </li>
+          <li><a href="#sec4">4. Bibliografía</a></li>
+        </ul>
+      </aside>
+
+      <!-- COLUMNA 2: INFORME COMPLETO CON FIGURAS INTERCALADAS -->
+      <main class="report-body">
+        <!-- ==================== 1. DETERMINACIÓN DEL FILTRO ==================== -->
+        <h2 id="sec1">1. Determinación del Filtro</h2>
+
+        <h3 id="sec1-1">1.1. Función transferencia</h3>
+        <p>
+          Dada la transferencia $H(s)$ mostrada en el diagrama de polos y ceros especificado ($\omega_1 = 500$, $\omega_2 = 6\text{K}$, $Q = 2{,}7$, $K\text{ @ }0 = 3\text{ dB}$), se calcularon los polos y ceros.
+        </p>
+        <figure class="fig-card">
+          <img src="diagrama_polos_ceros.png" alt="Diagrama de polos y ceros" />
+          <figcaption>Figura 1: Diagrama de polos y ceros.</figcaption>
+        </figure>
+        <p>
+          Se definió el tipo de filtro como un <strong>pasa bajos</strong> por la presencia de un polo doble en el denominador en $\omega_0 = 6\text{K}$, sumado a un <strong>notch</strong> debido a su configuración de cero doble conjugado en $\omega_0 = \pm 500j$, que se cancela con el polo doble del denominador cuya ecuación es:
+        </p>
+        <div class="math-block">$$s^2 + s\frac{\omega_0}{Q} + \omega_0^2 \qquad (1)$$</div>
+        <p>
+          $Q = 2{,}7 > 1$, por lo que es un polo doble conjugado. Resolviendo resulta $\pm 491{,}35j$ y $\omega_0 = \frac{2500}{27}$. Por lo tanto la función transferencia resulta:
+        </p>
+        <div class="math-block">$$H(s)_{\text{original}} = K \frac{s^2 + 500^2}{(s + 6000)^2 \left(s^2 + s\frac{5000}{27} + 500^2\right)} \qquad (2)$$</div>
+        <p>
+          Adicionalmente, se tiene como dato que $20\log|H(0)| = 3\text{ dB}$ (ec. 3), lo que sirve para el cálculo de la ganancia, resultando $K = 50\,760\,000$.
+        </p>
+        <figure class="fig-card">
+          <img src="graficos/bode_magnitud_tranferenciaoriginal.png" alt="Diagrama de Bode en magnitud de la transferencia H(s)" />
+          <figcaption>Figura 2: Diagrama de Bode en magnitud de la transferencia H(s).</figcaption>
+        </figure>
+        <p>
+          Se observa la ganancia inicial de $3\text{ dB}$ y cómo la respuesta cae a $-40\text{ dB/década}$ después del polo doble en $6000\text{ rad/s}$, y en $500\text{ rad/s}$ la atenuación es aproximadamente $-24\text{ dB}$. Esto significa que la señal en esa frecuencia se reduce a un nivel bastante bajo.
+        </p>
+
+        <h3 id="sec1-2">1.2. Respuesta al Impulso, Escalón y Seno</h3>
+        <p>A continuación se presentan los cálculos analíticos de la respuesta al impulso, escalón y al seno en $\omega_0 = 500\text{ rad/seg}$.</p>
+
+        <h4>Respuesta al escalón</h4>
+        <p>Para calcular la respuesta al escalón se utilizó la transformada de Laplace:</p>
+        <div class="math-block">$$h(t) * u(t) \div H(s)\cdot\frac{1}{s} \qquad (4)$$</div>
+        <p>Usando la ecuación (2) resulta:</p>
+        <div class="math-block">$$\frac{K(s^2 + 500^2)}{(s + 6000)^2 \left(s^2 + \frac{5000}{27}s + 250\,000\right)} \cdot \frac{1}{s} \qquad (5)$$</div>
+        <p>Tomando en cuenta fracciones simples:</p>
+        <div class="math-block">$$\frac{A}{s} + \frac{Bs + C}{s^2 + \frac{5000}{27}s + 250\,000} + \frac{D}{s + 6000} + \frac{E}{(s + 6000)^2} \qquad (6)$$</div>
+        <p>Denominador común:</p>
+        <div class="math-block">$$\frac{\alpha + \beta + \gamma + \delta}{s\left(s^2 + \frac{5000}{27}s + 250\,000\right)(s + 6000)^2} \qquad (7)$$</div>
+        <ul>
+          <li>$\alpha = A[s^4 + 12\text{K}s^3 + 38\text{M}s^2 + 9{,}6\text{G}s + 9\text{T}]$</li>
+          <li>$\beta = Bs^4 + (12\text{K}B + C)s^3 + (36\text{M}B + 12\text{K}C)s^2 + 36\text{M}Cs$</li>
+          <li>$\gamma = Ds^4 + 6185Ds^3 + 1{,}361\text{M}Ds^2 + 1{,}5\text{G}Ds$</li>
+          <li>$\delta = Es^3 + 185Es^2 + 250\text{K}Es$</li>
+        </ul>
+        <p>Igualando (5) y (7) se obtienen los coeficientes: $A = 1{,}41$, $B = 0{,}089$, $C = -255{,}50$, $D = -1{,}49$, $E = -8727$.</p>
+        <div class="math-block">$$\frac{1{,}41}{s} + \frac{0{,}089s - 255{,}50}{s^2 + \frac{5000}{27}s + 250\,000} - \frac{1{,}49}{s + 6000} - \frac{8727}{(s + 6000)^2} \qquad (8)$$</div>
+        <p>Por último, con las transformadas $u(t) \to \frac{1}{s}$, $e^{-at} \to \frac{1}{s+a}$, $t e^{-at} \to \frac{1}{(s+a)^2}$, y completando cuadrados en $s^2 + \frac{5000}{27}s + 250\,000 = (s+\alpha)^2 + \beta^2$ (ecs. 9 y 10), resolviendo se obtiene $\alpha = \frac{2500}{27}$ y $\beta = 491{,}35$. Finalmente la respuesta al escalón es:</p>
+        <div class="math-block">$$\left[1{,}41 + 0{,}089 e^{-\alpha_1 t}\cos(\omega_d t) - 0{,}52 e^{-\alpha_1 t}\sin(\omega_d t) - 1{,}49 e^{-\alpha_2 t} - t\cdot 8727 e^{-\alpha_2 t}\right] u(t) \qquad (11)$$</div>
+        <p>con $\alpha_1 = \frac{2500}{27}$, $\alpha_2 = 6000$ y $\omega_d = 491{,}35$.</p>
+
+        <h4>Respuesta al impulso</h4>
+        <p>Por la propiedad de diferenciación en el tiempo $\frac{dh}{dt} \div sH(s)$ (ec. 12), derivando la ecuación (11) resulta:</p>
+        <div class="math-block">$$230{,}37 e^{-\alpha_1 t}\cos(\omega_d t) - 97{,}84 e^{-\alpha_1 t}\sin(\omega_d t) - 612 e^{-\alpha_2 t} + t\cdot 51\,408\,000 e^{-\alpha_2 t} \qquad (13)$$</div>
+        <p>con $\alpha_1 = \frac{2500}{27}$, $\alpha_2 = 6000$ y $\omega_d = 491{,}35$.</p>
+
+        <h4>Respuesta al seno ($\omega_0 = 500\text{ rad/seg}$)</h4>
+        <div class="math-block">$$h(t) * \sin(\omega t) \div H(s)\cdot\frac{\omega}{s^2 + \omega^2} \qquad (14)$$</div>
+        <div class="math-block">$$K\omega \frac{s^2 + 500^2}{(s + 6000)^2 \left(s^2 + \frac{5000}{27}s + 500^2\right)(s + j\omega)(s - j\omega)} \qquad (15)$$</div>
+        <p>Tomando $\omega = 500$ se simplifica el cero conjugado del numerador con el polo complejo del denominador:</p>
+        <div class="math-block">$$\frac{K\omega}{(s + 6000)^2 \left(s^2 + \frac{5000}{27}s + 500^2\right)} \qquad (16)$$</div>
+        <p>Planteando fracciones simples (ec. 17) e igualando se obtiene:</p>
+        <div class="math-block">$$\frac{0{,}243}{s + 6000} + \frac{725}{(s + 6000)^2} + \frac{-0{,}243s + 693}{s^2 + \frac{5000}{27}s + 500^2} \qquad (18)$$</div>
+        <p>Antitransformando con Laplace se obtiene la respuesta al seno:</p>
+        <div class="math-block">$$0{,}243 e^{-\alpha_2 t} + t\cdot 0{,}725 e^{-\alpha_2 t} - 0{,}243 e^{-\alpha_1 t}\cos(\omega_d t) + 1{,}45 e^{-\alpha_1 t}\sin(\omega_d t) \qquad (19)$$</div>
+        <p>con $\alpha_1 = \frac{2500}{27}$, $\alpha_2 = 6000$ y $\omega_d = 491{,}36$.</p>
+
+        <h3 id="sec1-3">1.3. El circuito</h3>
+        <p>
+          Dada la función de la ecuación (2), el circuito con amplificadores operacionales que cumple con dicha transferencia es un supresor de banda <strong>Notch Twin-T</strong> en cascada con un <strong>Pasa bajos de 2.º orden Sallen-Key</strong>.
+        </p>
+        <figure class="fig-card">
+          <img src="esquematicos/esquematico_filtro.png" alt="Esquemático del circuito" />
+          <figcaption>Figura 3: Esquemático del circuito.</figcaption>
+        </figure>
+        <p>Se eligieron estos filtros porque por un lado una parte de la transferencia:</p>
+        <div class="math-block">$$\frac{s^2 + 500^2}{s^2 + s\frac{5000}{27} + 500^2} \qquad (20)$$</div>
+        <p>elimina la frecuencia $500\text{ rad/seg}$. Y por otra parte:</p>
+        <div class="math-block">$$\frac{1}{(s + 6000)^2} \qquad (21)$$</div>
+        <p>
+          tiene la forma de un pasa bajos, es decir permite el paso de señales de baja frecuencia hasta los $6000\text{ rad/seg}$ mientras que atenúa/elimina las señales de alta frecuencia. Adicionalmente, el supresor de banda está compuesto por dos filtros: un pasa alto y un pasa bajos en paralelo cuya salida está conectada a un sumador. La banda que se rechaza está por debajo del pasa altos y por arriba del pasa bajos. El Twin-T es la versión simplificada, se llama así por la forma que tiene. Además, se retroalimenta con un operacional con el fin de elegir el $Q$ de la transferencia, y así definir la amplitud que filtra.
+        </p>
+
+        <h3 id="sec1-4">1.4. Componentes</h3>
+        <p>Para definir los valores de los componentes se procedió a igualar las ecuaciones de diseño del sistema con la original.</p>
+
+        <figure class="fig-card">
+          <img src="esquematicos/notch.png" alt="Esquemático Notch Twin-T" />
+          <figcaption>Figura 4: Esquemático Notch Twin-T.</figcaption>
+        </figure>
+
+        <h4>Desarrollo de nodos — Notch Twin-T</h4>
+        <ul>
+          <li><strong>Nodo m:</strong> $\frac{1}{R} + aH\cdot 2sC = V_m\left(\frac{1}{R} + \frac{1}{R} + 2sC\right) - V_p\frac{1}{R}$ (22)</li>
+          <li><strong>Nodo q:</strong> $sC + aH\frac{2}{R} = V_q\left(sC + sC + \frac{2}{R}\right) - V_p sC$ (23)</li>
+          <li><strong>Nodo p:</strong> $0 = V_p\left(sC + \frac{1}{R}\right) - V_m\frac{1}{R} - V_q sC$ (24)</li>
+        </ul>
+        <p>Reemplazando $V_p = H$ en los nodos y despejando, se obtiene la ecuación de diseño del filtro Notch Twin-T:</p>
+        <div class="math-block">$$\frac{s^2 + \frac{1}{(RC)^2}}{s^2 + (1-\alpha)\frac{4}{RC}s + \frac{1}{(RC)^2}} \qquad (25)$$</div>
+        <p>Para el caso del filtro Notch se definió $C = 10\text{ nF}$, por lo que reemplazando resultó $R = 200\text{ k}\Omega$ y $\alpha = 0{,}907$.</p>
+
+        <figure class="fig-card">
+          <img src="esquematicos/pasa-bajos.png" alt="Esquemático Pasa bajos Sallen Key" />
+          <figcaption>Figura 5: Esquemático Pasa bajos Sallen Key.</figcaption>
+        </figure>
+
+        <h4>Desarrollo de nodos — Pasa bajos Sallen-Key</h4>
+        <ul>
+          <li><strong>Nodo p:</strong> $0 = V_p\left(\frac{1}{R_1} + \frac{1}{R_2} + sC_2\right) - V_i\frac{1}{R_1} - V_o sC_2 - V_m\frac{1}{R_2}$ (26)</li>
+          <li><strong>Nodo m:</strong> $0 = V_m\left(\frac{1}{R_2} + sC_1\right) - V_p\frac{1}{R_2}$ (27)</li>
+          <li><strong>Nodo q:</strong> $0 = V_q\left(\frac{1}{R_3} + \frac{1}{R_4}\right) - V_o\frac{1}{R_4}$ (28)</li>
+        </ul>
+        <p>Resolviendo en función de $V_o/V_i$ se obtiene la ecuación de diseño del filtro pasa bajos Sallen-Key:</p>
+        <div class="math-block">$$\frac{A\frac{1}{R_1 R_2 C_1 C_2}}{s^2 + \left(\frac{1}{R_2 C_2} + \frac{1}{R_1 C_1} + \frac{1}{R_2 C_1} - \frac{A}{R_2 C_2}\right)s + \frac{1}{R_1 R_2 C_1 C_2}} \qquad (29)$$</div>
+        <p>
+          Nuevamente se definió $C = 10\text{ nF}$ y $R_1 = R_2 = R_3$. De $\frac{A}{R_1 R_2} = 50\,760\,000$ (ec. 30) resulta $A = 1{,}40$. De $12\text{ k}\Omega = \frac{3-A}{RC}$ (ec. 31) resulta $R = 13\,333\text{ }\Omega$, y de $\frac{1}{A} = \frac{R_3}{R_3+R_4}$ (ec. 32) resulta $R_4 = 5333\text{ }\Omega$.
+        </p>
+
+        <h4>Valores normalizados</h4>
+        <p>Se utilizó la ecuación $E(k) = \sqrt[k]{10^n}$ con $n = 0,\dots,k-1$ (ec. 33). Serie del 10% (E24) entre 1 nF y 1 µF para capacitores, y serie del 1% (E96) entre 1 kΩ y 1 MΩ para resistores.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Componentes</th><th>C</th><th>2C</th><th>R/2</th><th>R</th><th>Rb (R6)</th><th>Rc (R7)</th><th>R1</th><th>R4</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Calculados</strong></td><td>10 nF</td><td>20 nF</td><td>100 kΩ</td><td>200 kΩ</td><td>9 kΩ</td><td>90 kΩ</td><td>13,333 kΩ</td><td>5,333 kΩ</td></tr>
+              <tr><td><strong>Normalizados</strong></td><td>10 nF</td><td>20 nF</td><td>100 kΩ</td><td>200 kΩ</td><td>9 kΩ</td><td>90 kΩ</td><td>13,7 kΩ</td><td>5,36 kΩ</td></tr>
+              <tr><td><strong>Reales</strong></td><td>10 nF</td><td>22 nF</td><td>100 kΩ</td><td>200 kΩ</td><td>9 kΩ</td><td>89,2 kΩ</td><td>12,9 kΩ</td><td>5 kΩ</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted);">Tabla 1: valores de los componentes de la función transferencia. Nota: los componentes reales se refiere a los hallados físicos, puestos en el circuito real.</p>
+
+        <p>La función transferencia con los valores normalizados resulta:</p>
+        <div class="math-block">$$H(s)_{\text{normalizada}} = \frac{s^2 + 500^2}{s^2 + 186s + 500^2} \cdot \frac{75\,591\,081}{s^2 + 11\,678s + 7299^2} \qquad (34)$$</div>
+
+        <h4>Error porcentual</h4>
+        <p>Con $E_r = \left|\frac{\text{valor original} - \text{valor aprox}}{\text{valor original}}\right| \times 100$ (ec. 35), siendo $Q_{01} = 2{,}688$, $Q_{02} = 0{,}625$ y $k' = 1{,}40$ ($A = 1{,}41$):</p>
+        <ul>
+          <li>$Er_{\omega_{01}} = 0\%$</li>
+          <li>$Er_{Q_1} = 0{,}74\%$</li>
+          <li>$Er_{\omega_{02}} = 21{,}65\%$</li>
+          <li>$Er_{Q_2} = 24{,}8\%$</li>
+          <li>$Er_K = 0{,}709\%$</li>
+        </ul>
+
+        <!-- ==================== 2. SIMULACIONES ==================== -->
+        <h2 id="sec2">2. Simulaciones</h2>
+
+        <h3 id="sec2-1">2.1. Gráficos de la Rta. al Impulso, al Escalón y al Seno analíticas</h3>
+        <p>Correspondientes a las ecuaciones (11), (13) y (19) calculadas analíticamente:</p>
+
+        <figure class="fig-card">
+          <img src="graficos/pto2_rta_al_impulso.png" alt="Gráfico de la Respuesta al Impulso" />
+          <figcaption>Figura 6: Gráfico de la Respuesta al Impulso.</figcaption>
+        </figure>
+
+        <figure class="fig-card">
+          <img src="graficos/pto2_rta_escalon.png" alt="Gráfico de la Respuesta al Escalón" />
+          <figcaption>Figura 7: Gráfico de la Respuesta al Escalón.</figcaption>
+        </figure>
+
+        <figure class="fig-card">
+          <img src="graficos/pto2_rta_al_seno.png" alt="Gráfico de la Respuesta al Seno en 500 rad/seg" />
+          <figcaption>Figura 8: Gráfico de la Respuesta al Seno en la frecuencia 500 rad/seg.</figcaption>
+        </figure>
+
+        <h3 id="sec2-2">2.2. Gráficos de las simulaciones en Matlab y LTspice</h3>
+
+        <h4>Diagramas de Bode de módulo y fase</h4>
+        <figure class="fig-card">
+          <img src="graficos/bode_magnitud.png" alt="Diagrama de Bode - Módulo" />
+          <figcaption>Figura 9: Diagrama de Bode - Módulo.</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="graficos/bode_fase.png" alt="Diagrama de Bode - Fase" />
+          <figcaption>Figura 10: Diagrama de Bode - Fase.</figcaption>
+        </figure>
+        <p>
+          El bode original, el normalizado y el de simulación muestran una buena concordancia en general, aunque con pequeñas diferencias en la atenuación alrededor de los $6\text{k rad/s}$ correspondiente al polo conjugado doble, debido a que la curva original muestra una pendiente más negativa. La curva de simulación presenta una ligera mayor ganancia de aproximadamente $5\text{ dB}$ con respecto al original en la frecuencia de $79{,}5\text{ Hz}$ debido a los valores normalizados puestos en la simulación (en la simulación el notch alcanza $-29{,}74\text{ dB}$ en $497{,}9\text{ rad/s}$ vs $-24{,}10\text{ dB}$ en $495{,}9\text{ rad/s}$). Respecto a la fase, la asíntota en $100\text{ kHz}$ se debe a que el op-amp TL081 superó su frecuencia máxima de funcionamiento asegurado.
+        </p>
+
+        <h4>Respuesta al impulso</h4>
+        <figure class="fig-card">
+          <img src="graficos/rta_al_impulso.png" alt="Respuesta al impulso" />
+          <figcaption>Figura 11: Respuesta al impulso.</figcaption>
+        </figure>
+        <p>
+          En un principio la curva original tiene una menor amplitud y una pendiente menos empinada que la normalizada, con lo cual decae más lentamente, pero luego ambas curvas coinciden. Esto sugiere que el sistema normalizado tiene una respuesta más agresiva ante el impulso.
+        </p>
+
+        <h4>Respuesta al escalón</h4>
+        <figure class="fig-card">
+          <img src="graficos/rta_al_escalon.png" alt="Respuesta al escalón" />
+          <figcaption>Figura 12: Respuesta al escalón.</figcaption>
+        </figure>
+        <p>
+          Muestra un sistema subamortiguado cuyo estacionario tarda $5\tau \approx 0{,}05\text{ seg}$, donde el $\tau$ dominante corresponde a $\alpha_1 = \frac{2500}{27}$. La diferencia entre las curvas teóricas y LTspice indica que el modelo real tiene un mayor amortiguamiento. Comparando con la respuesta analítica (Figura 7), el estacionario es de $\approx 1{,}4\text{ V}$ en ambos casos, corroborando los cálculos con Laplace.
+        </p>
+
+        <h4>Respuesta a señal senoidal</h4>
+        <p>Con $A_v = 10^{M/20}$ (ec. 36), $A_v = V_{\text{out(pico)}}/V_{\text{in(pico)}}$ (ec. 37) y $\theta = \frac{\Delta t}{T}\cdot 360^\circ$ (ec. 38):</p>
+
+        <figure class="fig-card">
+          <img src="graficos/rta_al_seno_f0_10.png" alt="Respuesta al seno en 7.95 Hz" />
+          <figcaption>Figura 13: Respuesta al seno en 7.95 Hz.</figcaption>
+        </figure>
+        <p>
+          <strong>$f_0/10 = 7{,}957\text{ Hz}$:</strong> amplificación teórica $1{,}41$ vs gráfica $1{,}5$ (diferencia del 10%). Fase $\approx 0^\circ$ (alineada con la entrada), al estar una década por debajo del notch y dos de la frecuencia de corte.
+        </p>
+
+        <figure class="fig-card">
+          <img src="graficos/rta_al_seno_f0.png" alt="Respuesta al seno en 79.5 Hz" />
+          <figcaption>Figura 14: Respuesta al seno en 79.5 Hz.</figcaption>
+        </figure>
+        <p>
+          <strong>$f_0 = 79{,}5\text{ Hz}$:</strong> según Bode amplifica $10^{-29/20} = 0{,}035$, coincidiendo con el decaimiento hacia cero alrededor de $0{,}05\text{ seg}$. Fase según Bode $\approx -35^\circ$ (medida en gráfico $\theta = \frac{28\text{m}-29\text{m}}{12{,}5\text{m}}\cdot 360 = -29^\circ$).
+        </p>
+
+        <figure class="fig-card">
+          <img src="graficos/rta_al_seno_10f0.png" alt="Respuesta al seno en 795 Hz" />
+          <figcaption>Figura 15: Respuesta al seno en 795 Hz.</figcaption>
+        </figure>
+        <p>
+          <strong>$10f_0 = 795\text{ Hz}$:</strong> amplificación según Bode $10^{2/20} = 1{,}25$ vs gráfica $1{,}1$ (15% de diferencia). Desfase según Bode $\approx -50^\circ$ (en gráfico $\theta = \frac{0{,}3\text{m}-0{,}5\text{m}}{1{,}25\text{m}}\cdot 360 = -57{,}6^\circ$), por proximidad a la frecuencia de corte $954{,}92\text{ Hz}$.
+        </p>
+
+        <h4>Respuesta a señal cuadrada</h4>
+        <figure class="fig-card">
+          <img src="graficos/rta_cuadrada_f0_10.png" alt="Respuesta a la cuadrada en 7.95 Hz" />
+          <figcaption>Figura 16: Respuesta a la cuadrada en 7.95 Hz.</figcaption>
+        </figure>
+        <p>
+          <strong>$f_0/10 = 7{,}95\text{ Hz}$:</strong> periodo $T = 0{,}126\text{ s}$ y constante $\tau = 0{,}0108\text{ s}$ ($5\tau \approx 0{,}06\text{ s}$). Como $\tau \ll T$, el sistema responde rápidamente y sigue bien la forma cuadrada.
+        </p>
+
+        <figure class="fig-card">
+          <img src="graficos/rta_cuadrada_f0.png" alt="Respuesta a la cuadrada en 79.5 Hz" />
+          <figcaption>Figura 17: Respuesta a la cuadrada en 79.5 Hz.</figcaption>
+        </figure>
+        <p>
+          <strong>$f_0 = 79{,}5\text{ Hz}$:</strong> coincide con el armónico fundamental de la onda cuadrada; el notch lo elimina y solo quedan los armónicos impares superiores, generando los picos característicos.
+        </p>
+
+        <figure class="fig-card">
+          <img src="graficos/rta_cuadrada_10f0.png" alt="Respuesta a la cuadrada en 795 Hz" />
+          <figcaption>Figura 18: Respuesta a la cuadrada en 795 Hz.</figcaption>
+        </figure>
+        <p>
+          <strong>$10f_0 = 795\text{ Hz}$:</strong> $T = 1{,}25\text{ ms}$ y $\tau = 0{,}0108\text{ s}$ ($\tau \gg T$). La respuesta es muy lenta, por lo que la salida se suaviza y se parece a una señal senoidal.
+        </p>
+
+        <!-- ==================== 3. IMPLEMENTACIÓN ==================== -->
+        <h2 id="sec3">3. Implementación del circuito</h2>
+
+        <h3 id="sec3-1">3.1. Armado experimental del circuito</h3>
+        <p>El armado experimental se realizó con el método de impresión de la placa (PCB).</p>
+        <figure class="fig-card">
+          <img src="PCB/pcb.png" alt="Diagrama del PCB" />
+          <figcaption>Figura 19: Diagrama del PCB.</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="PCB/pcb_montaje_fisico.jpg" alt="Montaje físico del circuito" />
+          <figcaption>Figura 20: Montaje físico del circuito.</figcaption>
+        </figure>
+
+        <h3 id="sec3-2">3.2. Medición</h3>
+        <figure class="fig-card">
+          <img src="PCB/diagrama_fisico2.png" alt="Diagrama de interconexión de los instrumentos" />
+          <figcaption>Figura 21: Diagrama de interconexión de los instrumentos.</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="PCB/pcb_lab.jpg" alt="Montaje experimental en el laboratorio" />
+          <figcaption>Figura 22: Montaje experimental en el laboratorio.</figcaption>
+        </figure>
+        <p>
+          Se conectó la salida del generador de funciones a la entrada del circuito, el canal CH1 del osciloscopio a la entrada y el CH2 a la salida, compartiendo la misma tierra de referencia. Para alimentar los operacionales se conectaron dos fuentes de $5\text{ V}$ en configuración partida ($V_{CC} = +5\text{ V}$, $V_{EE} = -5\text{ V}$); los voltajes reales medidos fueron <strong>$5{,}119\text{ V}$</strong> y <strong>$-5{,}130\text{ V}$</strong>.
+        </p>
+        <figure class="fig-card">
+          <img src="PCB/conexion_fuentes.png" alt="Conexión de las fuentes de tensión para los Opamps" />
+          <figcaption>Figura 23: Conexión de las fuentes de tensión para los Opamps.</figcaption>
+        </figure>
+        <p>
+          La respuesta en frecuencia en módulo se calculó como $|H(s)|_{\text{dB}} = 20\log(|V_{\text{out}}|/|V_{\text{in}}|)$ (ec. 39), barriendo una señal senoidal de amplitud constante desde $10\text{ Hz}$ hasta $100\text{ kHz}$ (frecuencia máxima recomendada para el TL081).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Frecuencia [Hz]</th><th>Vout [V]</th><th>Ganancia [dB]</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>10</td><td>2,5</td><td>3,09</td></tr>
+              <tr><td>20</td><td>2,375</td><td>2,65</td></tr>
+              <tr><td>30</td><td>2,3</td><td>2,37</td></tr>
+              <tr><td>40</td><td>2</td><td>1,15</td></tr>
+              <tr><td>50</td><td>1,75</td><td>0</td></tr>
+              <tr><td>60</td><td>0,6</td><td>-9,29</td></tr>
+              <tr><td><strong>65</strong></td><td><strong>0,5</strong></td><td><strong>-10,88</strong></td></tr>
+              <tr><td>70</td><td>1,12</td><td>-3,87</td></tr>
+              <tr><td>75</td><td>1,5</td><td>-1,33</td></tr>
+              <tr><td>80</td><td>1,875</td><td>0,59</td></tr>
+              <tr><td>90</td><td>2</td><td>1,15</td></tr>
+              <tr><td>100</td><td>2,25</td><td>2,18</td></tr>
+              <tr><td>150</td><td>2,5</td><td>3,09</td></tr>
+              <tr><td>300</td><td>2,25</td><td>2,18</td></tr>
+              <tr><td>450</td><td>2,2</td><td>1,98</td></tr>
+              <tr><td>600</td><td>2</td><td>1,15</td></tr>
+              <tr><td>759</td><td>2</td><td>1,15</td></tr>
+              <tr><td>1K</td><td>1,5</td><td>-1,33</td></tr>
+              <tr><td>1K5</td><td>0,62</td><td>-9,01</td></tr>
+              <tr><td>3K</td><td>0,25</td><td>-16,90</td></tr>
+              <tr><td>4K5</td><td>0,125</td><td>-22,92</td></tr>
+              <tr><td>6K</td><td>0,09</td><td>-25,77</td></tr>
+              <tr><td>7K5</td><td>0,06</td><td>-29,29</td></tr>
+              <tr><td>10K</td><td>0,04</td><td>-32,81</td></tr>
+              <tr><td>15K</td><td>0,02</td><td>-38,84</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted);">Tabla 2: valores obtenidos de la medición del circuito físico.</p>
+
+        <h4>Comparación con la simulación</h4>
+        <p>
+          Ambas curvas presentan la misma forma general y comienzan a atenuar en $6\text{ kHz}$ (coincidiendo con los cálculos teóricos). La frecuencia del notch físico se presentó en <strong>$408{,}40\text{ rad/s}$ ($65\text{ Hz}$)</strong> con magnitud <strong>$-10{,}88\text{ dB}$</strong>, mientras que en simulación se ubicó en $500\text{ rad/s}$ ($79{,}5\text{ Hz}$) con $-29\text{ dB}$.
+        </p>
+        <p>Usando $\frac{V_{\text{out}}}{V_{\text{in}}} = 10^{\text{aten[dB]}/20}$ (ec. 40):</p>
+        <ul>
+          <li><strong>Curva física ($-10\text{ dB}$):</strong> la señal se reduce a $0{,}316$ ($\approx 31{,}6\%$ de su valor original). $\Delta\text{dB} = 3\text{ dB} - (-10\text{ dB}) = 13\text{ dB}$.</li>
+          <li><strong>Curva simulada ($-29\text{ dB}$):</strong> la señal se reduce a $0{,}035$ ($\approx 3{,}5\%$ de su valor original). $\Delta\text{dB} = 3\text{ dB} - (-29\text{ dB}) = 32\text{ dB}$.</li>
+        </ul>
+        <p>
+          La diferencia del $28{,}1\%$ entre ambas reducciones se debe a que los valores físicos difieren de los normalizados (menor al 1% en resistores y $9{,}09\%$ para el capacitor de $20\text{ nF}$ reemplazado por $22\text{ nF}$), sumado a las tolerancias acumuladas a lo largo del circuito y al cableado de alimentación de las fuentes.
+        </p>
+
+        <!-- ==================== 4. BIBLIOGRAFÍA ==================== -->
+        <h2 id="sec4">4. Bibliografía</h2>
+        <p>
+          [1] Texas Instruments, <em>Datasheet TL081. TL08xx FET-Input Operational Amplifiers</em>, 2024. Disponible en: <a href="https://www.ti.com/lit/ds/symlink/tl081.pdf" target="_blank" rel="noopener">https://www.ti.com/lit/ds/symlink/tl081.pdf</a>
+        </p>
+      </main>
+    </div>
+
+    <footer style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border, #e5e2dc);">
+      <div class="footer-top">
+        <span class="switch-label" data-i18n="theme_label">Dark mode</span>
+        <label class="switch" aria-label="Toggle dark mode">
+          <input type="checkbox" id="theme-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Filter Lab — Luciana Falcon</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦅</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="filter-styless.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../index.html" class="brand">Luciana Falcon</a>
+      <nav>
+        <a href="../index.html" class="active" data-i18n="nav_projects">Projects</a>
+        <a href="../about.html" data-i18n="nav_about">About</a>
+      </nav>
+    </header>
+
+    <main>
+      <p style="margin-bottom: 1.5rem;">
+        <a href="project-filter.html" style="color: var(--muted); text-decoration: none; font-size: 0.9rem;">← Back to project</a>
+      </p>
+
+      <section class="sim-section" style="border-top: none; padding-top: 0;">
+        <h1 class="sim-title" style="font-size: 2.3rem;">Twin-T Notch + Sallen-Key Designer</h1>
+        <p class="sim-subtitle">
+          Type exact values or use the arrow buttons to calculate the ideal and commercial (E96/E24) components for each stage, plus live Bode and ECG response.
+        </p>
+
+        <div class="sim-presets">
+          <button type="button" class="sim-btn active" data-preset="orig">My TP Design (79.6 Hz)</button>
+          <button type="button" class="sim-btn" data-preset="ar50">50 Hz Hum (AR)</button>
+          <button type="button" class="sim-btn" data-preset="us60">60 Hz Hum (US)</button>
+          <button type="button" class="sim-btn" id="toggle-filter-btn">Filter: ON</button>
+        </div>
+
+        <!-- 1. ARRIBA: Resistores y capacitores -->
+        <div class="sim-bom-card">
+          <div class="sim-card-header">
+            <span>Stage 1 · Twin-T Notch (band-reject at f₀)</span>
+            <span id="readout-alpha">Feedback α = 0.907</span>
+          </div>
+          <div class="sim-bom-grid" id="bom-notch"></div>
+        </div>
+
+        <div class="sim-bom-card">
+          <div class="sim-card-header">
+            <span>Stage 2 · Sallen-Key Low-Pass (cutoff at f_LP, gain A = 1.40)</span>
+            <span>Uses same C (C4, C5)</span>
+          </div>
+          <div class="sim-bom-grid" id="bom-lp"></div>
+        </div>
+
+        <!-- 2. EN EL MEDIO: Controles numéricos -->
+        <div class="sim-controls" style="margin-top: 1.25rem; margin-bottom: 1.25rem;">
+          <label class="sim-control">
+            <span>Notch freq (f₀) [Hz]</span>
+            <input type="number" id="ctrl-f0" class="sim-number" min="10" max="500" step="0.1" value="79.58">
+          </label>
+
+          <label class="sim-control">
+            <span>Notch Q factor</span>
+            <input type="number" id="ctrl-q" class="sim-number" min="0.5" max="15" step="0.05" value="2.70">
+          </label>
+
+          <label class="sim-control">
+            <span>Low-pass cutoff (f_LP) [Hz]</span>
+            <input type="number" id="ctrl-flp" class="sim-number" min="100" max="5000" step="5" value="955">
+          </label>
+
+          <label class="sim-control">
+            <span>Base capacitor (C)</span>
+            <select id="ctrl-c" class="sim-select" style="margin-left: 0; width: 100%;">
+              <option value="1e-9">1 nF</option>
+              <option value="4.7e-9">4.7 nF</option>
+              <option value="10e-9" selected>10 nF (TP default)</option>
+              <option value="22e-9">22 nF</option>
+              <option value="47e-9">47 nF</option>
+              <option value="100e-9">100 nF</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- 3. ABAJO: Gráficos -->
+        <div class="sim-plots">
+          <div class="sim-card">
+            <div class="sim-card-header">
+              <span>Bode Magnitude |H(jω)| (dB)</span>
+              <span id="readout-db">Notch gain: — dB</span>
+            </div>
+            <canvas id="bode-canvas" width="560" height="240"></canvas>
+          </div>
+
+          <div class="sim-card">
+            <div class="sim-card-header">
+              <span>ECG + Noise Signal (Time domain)</span>
+              <span>Gray: input · Accent: filtered</span>
+            </div>
+            <canvas id="ecg-canvas" width="560" height="240"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. ESQUEMÁTICO DE REFERENCIA -->
+        <div class="sim-bom-card" style="margin-top: 1.25rem; text-align: center;">
+          <div class="sim-card-header">
+            <span>Reference Schematic (Component Labels)</span>
+            <span>Twin-T Notch + Sallen-Key Low-Pass · TL081</span>
+          </div>
+          <img
+            src="esquematico.PNG"
+            alt="LTspice schematic of Twin-T Notch and Sallen-Key Low-Pass filter"
+            style="max-width: 100%; height: auto; border-radius: 8px; margin-top: 0.5rem;"
+          />
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-top">
+        <span class="switch-label" data-i18n="theme_label">Dark mode</span>
+        <label class="switch" aria-label="Toggle dark mode">
+          <input type="checkbox" id="theme-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="lang-row">
+          <span data-i18n="lang_prompt">Change language</span>
+          <select id="lang-select" class="lang-select" aria-label="Select language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../script.js"></script>
+  <script src="filter-sim.js"></script>
+</body>
+</html>

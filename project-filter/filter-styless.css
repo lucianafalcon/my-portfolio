@@ -1,0 +1,181 @@
+/* Simulador interactivo del filtro */
+.sim-section {
+  margin: 1rem 0 4rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.sim-title {
+  font-family: "Newsreader", serif;
+  font-style: italic;
+  font-size: 1.85rem;
+  font-weight: 400;
+  margin-bottom: 0.4rem;
+}
+
+.sim-subtitle {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+  max-width: 680px;
+}
+
+.sim-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+
+.sim-btn {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sim-btn:hover,
+.sim-btn.active {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.sim-controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.15rem 2rem;
+  margin-bottom: 1.75rem;
+}
+
+.sim-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.sim-control strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.sim-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+
+.sim-plots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.sim-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+.sim-card-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+}
+
+.sim-card canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .sim-controls,
+  .sim-plots {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sim-select {
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.85rem;
+  margin-left: 0.5rem;
+}
+
+.sim-bom-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.sim-bom-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.bom-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.bom-item .bom-name {
+  color: var(--muted);
+  display: block;
+  font-size: 0.74rem;
+}
+
+.bom-item .bom-val {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.bom-item .bom-comm {
+  color: var(--muted);
+  font-size: 0.75rem;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .sim-bom-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sim-number {
+  width: 100%;
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.92rem;
+  margin-top: 0.25rem;
+}
+
+.sim-number:focus,
+.sim-select:focus {
+  outline: none;
+  border-color: var(--text);
+}
