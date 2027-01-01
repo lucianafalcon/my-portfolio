@@ -370,20 +370,12 @@
           <p>
             The system streams both EMG channels wirelessly to a real-time web
             interface over WebSocket, allowing immediate visualization of muscle
-            contractions alongside the local LCD readout.
+            contractions alongside the local LCD readout. The "EMG Live Monitor"
+            web page showing both channels in real time. The ascending peak in
+            EMG 1 corresponds to a correctly detected muscle contraction. The
+            descending peaks in both channels are WebSocket reconnection
+            artifacts, not EMG signal artifacts.
           </p>
-          <figure class="fig-card">
-            <img
-              src="emg_live_monitor.png"
-              alt="EMG Live Monitor web interface"
-            />
-            <figcaption>
-              Figure 2: "EMG Live Monitor" web page showing both channels in
-              real time. The ascending peak in EMG 1 corresponds to a correctly
-              detected muscle contraction. The descending peaks in both channels
-              are WebSocket reconnection artifacts, not EMG signal artifacts.
-            </figcaption>
-          </figure>
 
           <h2 id="performance">6. Performance</h2>
           <div class="table-wrap">
