@@ -3,90 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quantum Random Walk (SKW) — 3D Hypercube</title>
+    <title>SKW Quantum Walk Simulator — Luciana Falcon</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦅</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles.css" />
     <style>
-      :root {
-        --bg: #0b0f19;
-        --card: #111827;
-        --border: #1f2937;
-        --text: #f3f4f6;
-        --muted: #9ca3af;
-        --accent: #38bdf8;
-        --target: #f43f5e;
-        --neighbor: #f59e0b;
-        --edge: #374151;
+      /* Simulator layout harmonized with portfolio light/dark theme */
+      .sim-wrapper {
+        margin-top: 1.5rem;
+        margin-bottom: 3rem;
       }
 
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
+      .sim-back {
+        display: inline-block;
+        font-size: 0.9rem;
+        opacity: 0.7;
+        margin-bottom: 1rem;
+        text-decoration: none;
+        color: inherit;
+      }
+      .sim-back:hover {
+        opacity: 1;
       }
 
-      body {
-        font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background-color: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 2rem 1rem;
+      .sim-header h1 {
+        font-family: "Newsreader", serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+        margin: 0 0 0.35rem 0;
       }
 
-      .container {
-        max-width: 1000px;
-        width: 100%;
+      .sim-header p {
+        margin: 0 0 1.5rem 0;
+        opacity: 0.75;
+        font-size: 0.98rem;
       }
 
-      header {
-        margin-bottom: 1.5rem;
-        text-align: center;
-      }
-
-      header h1 {
-        font-size: 1.6rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        margin-bottom: 0.4rem;
-      }
-
-      header p {
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-
-      .grid {
+      .sim-grid {
         display: grid;
-        grid-template-columns: 1.2fr 1fr;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
         gap: 1.25rem;
         align-items: stretch;
       }
 
       @media (max-width: 820px) {
-        .grid {
+        .sim-grid {
           grid-template-columns: 1fr;
         }
       }
 
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
+      .sim-card {
+        border: 1px solid rgba(128, 128, 128, 0.25);
         border-radius: 14px;
         padding: 1.25rem;
         display: flex;
         flex-direction: column;
+        background: rgba(128, 128, 128, 0.04);
       }
 
       .canvas-wrap {
         position: relative;
         width: 100%;
-        height: 360px;
+        height: 350px;
         cursor: grab;
         user-select: none;
+        touch-action: none;
       }
-
       .canvas-wrap:active {
         cursor: grabbing;
       }
@@ -97,153 +88,175 @@
         display: block;
       }
 
-      .hint {
+      .canvas-hint {
         position: absolute;
-        bottom: 6px;
+        bottom: 4px;
         left: 50%;
         transform: translateX(-50%);
-        font-size: 0.75rem;
-        color: var(--muted);
-        opacity: 0.75;
+        font-size: 0.76rem;
+        opacity: 0.6;
         pointer-events: none;
+        white-space: nowrap;
       }
 
-      .legend {
+      .sim-legend {
         display: flex;
-        gap: 1rem;
+        flex-wrap: wrap;
+        gap: 0.9rem;
         justify-content: center;
-        margin-top: 0.75rem;
+        margin-top: 0.6rem;
         font-size: 0.8rem;
-        color: var(--muted);
+        opacity: 0.8;
       }
 
-      .legend span {
+      .sim-legend span {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
       }
 
       .dot {
-        width: 10px;
-        height: 10px;
+        width: 9px;
+        height: 9px;
         border-radius: 50%;
         display: inline-block;
       }
 
-      .step-info {
-        margin-top: 1rem;
-        padding-top: 1rem;
-        border-top: 1px solid var(--border);
-      }
-
-      .step-badge {
-        display: inline-block;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--accent);
-        margin-bottom: 0.35rem;
-      }
-
-      .step-info h2 {
-        font-size: 1.1rem;
-        margin-bottom: 0.4rem;
-      }
-
-      .step-info p {
-        font-size: 0.9rem;
-        color: var(--muted);
-        line-height: 1.5;
-      }
-
-      .controls {
+      .sim-controls {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        margin-top: 1.25rem;
+        gap: 0.55rem;
+        margin-top: 1.15rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(128, 128, 128, 0.2);
       }
 
-      button {
-        background: #1f2937;
-        color: var(--text);
-        border: 1px solid #374151;
-        padding: 0.6rem 1.1rem;
-        border-radius: 8px;
-        font-size: 0.9rem;
+      .sim-btn {
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.88rem;
         font-weight: 500;
+        padding: 0.5rem 0.95rem;
+        border-radius: 8px;
+        border: 1px solid rgba(128, 128, 128, 0.35);
+        background: transparent;
+        color: inherit;
         cursor: pointer;
         transition:
-          background 0.15s,
-          border-color 0.15s;
+          opacity 0.15s,
+          background 0.15s;
       }
 
-      button:hover:not(:disabled) {
-        background: #374151;
-        border-color: var(--accent);
+      .sim-btn:hover:not(:disabled) {
+        background: rgba(128, 128, 128, 0.12);
       }
 
-      button:disabled {
-        opacity: 0.4;
+      .sim-btn:disabled {
+        opacity: 0.35;
         cursor: not-allowed;
       }
 
-      button.primary {
-        background: var(--accent);
-        color: #0b0f19;
-        border-color: var(--accent);
-        font-weight: 600;
+      .sim-btn.primary {
+        background: #e11d48;
+        color: #fff;
+        border-color: #e11d48;
+      }
+      .sim-btn.primary:hover {
+        opacity: 0.9;
+        background: #e11d48;
       }
 
-      button.primary:hover:not(:disabled) {
-        background: #7dd3fc;
+      .sim-target-select {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.85rem;
+        opacity: 0.85;
       }
 
-      .bars-title {
-        font-size: 0.95rem;
+      .sim-target-select select {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85rem;
+        padding: 0.35rem 0.5rem;
+        border-radius: 6px;
+        border: 1px solid rgba(128, 128, 128, 0.35);
+        background: transparent;
+        color: inherit;
+      }
+
+      .sim-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+        margin-bottom: 1.1rem;
+      }
+
+      .stat-box {
+        border: 1px solid rgba(128, 128, 128, 0.2);
+        border-radius: 10px;
+        padding: 0.65rem 0.75rem;
+      }
+
+      .stat-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.65;
+      }
+
+      .stat-val {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 1.15rem;
         font-weight: 600;
-        margin-bottom: 1rem;
+        margin-top: 0.15rem;
+      }
+
+      .stat-val.accent {
+        color: #e11d48;
+      }
+
+      .bars-header {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: baseline;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 0.8rem;
       }
 
-      .bars-title span {
-        font-size: 0.8rem;
-        color: var(--muted);
+      .bars-header span {
+        font-size: 0.76rem;
         font-weight: 400;
+        opacity: 0.65;
       }
 
       .bar-list {
         display: flex;
         flex-direction: column;
-        gap: 0.65rem;
+        gap: 0.55rem;
         flex: 1;
         justify-content: center;
       }
 
       .bar-row {
         display: grid;
-        grid-template-columns: 56px 1fr 56px;
+        grid-template-columns: 50px 1fr 56px;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.6rem;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.85rem;
-      }
-
-      .bar-label {
-        color: var(--text);
-        font-weight: 600;
+        font-size: 0.82rem;
       }
 
       .bar-label.is-target {
-        color: var(--target);
+        color: #e11d48;
+        font-weight: 700;
       }
 
       .bar-track {
+        position: relative;
         height: 18px;
-        background: #1f2937;
+        background: rgba(128, 128, 128, 0.16);
         border-radius: 6px;
         overflow: hidden;
       }
@@ -251,231 +264,348 @@
       .bar-fill {
         height: 100%;
         width: 0%;
-        background: var(--accent);
+        background: #0284c7;
         border-radius: 6px;
         transition:
-          width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-          background-color 0.3s;
+          width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.25s;
       }
 
       .bar-fill.is-target {
-        background: var(--target);
+        background: #e11d48;
       }
       .bar-fill.is-neighbor {
-        background: var(--neighbor);
+        background: #d97706;
+      }
+
+      /* Classical baseline marker (12.5%) */
+      .classical-line {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: currentColor;
+        opacity: 0.35;
+        pointer-events: none;
       }
 
       .bar-val {
         text-align: right;
-        color: var(--muted);
+        opacity: 0.8;
+      }
+      .bar-val.is-target {
+        color: #e11d48;
+        font-weight: 700;
+        opacity: 1;
       }
 
-      .bar-val.is-target {
-        color: var(--target);
-        font-weight: 700;
+      .sim-note {
+        margin-top: 0.9rem;
+        font-size: 0.82rem;
+        line-height: 1.45;
+        opacity: 0.72;
       }
     </style>
   </head>
   <body>
     <div class="container">
       <header>
-        <h1>SKW Quantum Random Walk Search</h1>
-        <p>
-          3D Hypercube topology (N = 8 nodes) · Target node marked by oracle:
-          <strong>|111⟩</strong>
-        </p>
+        <a href="../index.html" class="brand">Luciana Falcon</a>
+        <nav>
+          <a href="../index.html" class="active" data-i18n="nav_projects"
+            >Projects</a
+          >
+          <a href="../about.html" data-i18n="nav_about">About</a>
+        </nav>
       </header>
 
-      <div class="grid">
-        <!-- 3D Hypercube Card -->
-        <div class="card">
-          <div class="canvas-wrap" id="canvasWrap">
-            <canvas id="cubeCanvas"></canvas>
-            <div class="hint">Drag to rotate cube</div>
-          </div>
+      <main class="sim-wrapper">
+        <a href="project-quantum.html" class="sim-back"
+          >← Back to Quantum Random Walks</a
+        >
 
-          <div class="legend">
-            <span
-              ><i class="dot" style="background: var(--accent)"></i> Standard
-              node</span
-            >
-            <span
-              ><i class="dot" style="background: var(--neighbor)"></i>
-              Phase-shifted neighbor</span
-            >
-            <span
-              ><i class="dot" style="background: var(--target)"></i> Target
-              |111⟩</span
-            >
-          </div>
-
-          <div class="step-info">
-            <div class="step-badge" id="stepBadge">Iteration 0 of 2</div>
-            <h2 id="stepTitle">Initial Uniform Superposition</h2>
-            <p id="stepDesc"></p>
-          </div>
-
-          <div class="controls">
-            <button id="prevBtn" disabled>← Prev</button>
-            <button id="nextBtn" class="primary">Next Iteration →</button>
-          </div>
+        <div class="sim-header">
+          <h1>SKW Quantum Random Walk</h1>
+          <p>
+            Interactive 3D hypercube search (<em>N = 8</em> nodes, 5 qubits).
+            Click any node to move the oracle target, then step through or press
+            Play to watch constructive interference and oscillation.
+          </p>
         </div>
 
-        <!-- Probability Bars Card -->
-        <div class="card">
-          <div class="bars-title">
-            Measurement Probability
-            <span>P(x) = Σ |α|² over coin</span>
+        <div class="sim-grid">
+          <!-- 3D Hypercube -->
+          <div class="sim-card">
+            <div class="canvas-wrap" id="canvasWrap">
+              <canvas id="cubeCanvas"></canvas>
+              <div class="canvas-hint">
+                Drag to rotate · Click a node to set target
+              </div>
+            </div>
+
+            <div class="sim-legend">
+              <span
+                ><i class="dot" style="background: #0284c7"></i> Standard
+                node</span
+              >
+              <span
+                ><i class="dot" style="background: #d97706"></i> Adjacent
+                neighbor</span
+              >
+              <span
+                ><i class="dot" style="background: #e11d48"></i> Oracle
+                target</span
+              >
+            </div>
+
+            <div class="sim-controls">
+              <button class="sim-btn primary" id="playBtn">Play</button>
+              <button class="sim-btn" id="stepBtn">Step +1</button>
+              <button class="sim-btn" id="resetBtn">Reset</button>
+
+              <label class="sim-target-select">
+                Target:
+                <select id="targetSelect">
+                  <option value="0">|000⟩</option>
+                  <option value="1">|001⟩</option>
+                  <option value="2">|010⟩</option>
+                  <option value="3">|011⟩</option>
+                  <option value="4">|100⟩</option>
+                  <option value="5">|101⟩</option>
+                  <option value="6">|110⟩</option>
+                  <option value="7" selected>|111⟩</option>
+                </select>
+              </label>
+            </div>
           </div>
-          <div class="bar-list" id="barList"></div>
+
+          <!-- Real-time Stats + Probability Bars -->
+          <div class="sim-card">
+            <div class="sim-stats">
+              <div class="stat-box">
+                <div class="stat-label">Iteration</div>
+                <div class="stat-val" id="statIter">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Target P(x)</div>
+                <div class="stat-val accent" id="statTarget">12.5%</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Classical</div>
+                <div class="stat-val" id="statClassic">12.5%</div>
+              </div>
+            </div>
+
+            <div class="bars-header">
+              Measurement Probability
+              <span>Vertical tick = classical baseline</span>
+            </div>
+
+            <div class="bar-list" id="barList"></div>
+
+            <p class="sim-note" id="simNote"></p>
+          </div>
         </div>
-      </div>
+      </main>
+
+      <footer>
+        <div class="footer-top">
+          <span class="switch-label" data-i18n="theme_label">Dark mode</span>
+          <label class="switch" aria-label="Toggle dark mode">
+            <input type="checkbox" id="theme-toggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </footer>
     </div>
 
+    <script src="../script.js"></script>
     <script>
-      const nodes = [
-        { id: "000", x: -1, y: -1, z: -1 },
-        { id: "001", x: -1, y: -1, z: 1 },
-        { id: "010", x: -1, y: 1, z: -1 },
-        { id: "011", x: -1, y: 1, z: 1 },
-        { id: "100", x: 1, y: -1, z: -1 },
-        { id: "101", x: 1, y: -1, z: 1 },
-        { id: "110", x: 1, y: 1, z: -1 },
-        { id: "111", x: 1, y: 1, z: 1 },
-      ];
+      // 3D Hypercube vertices (0..7)
+      const nodes = Array.from({ length: 8 }, (_, i) => ({
+        idx: i,
+        id: i.toString(2).padStart(3, "0"),
+        x: i & 4 ? 1 : -1,
+        y: i & 2 ? 1 : -1,
+        z: i & 1 ? 1 : -1,
+      }));
 
-      // Connect vertices that differ by 1 bit (Hamming distance = 1)
+      // Edges connect vertices at Hamming distance 1
       const edges = [];
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          let diff = 0;
-          for (let k = 0; k < 3; k++)
-            if (nodes[i].id[k] !== nodes[j].id[k]) diff++;
-          if (diff === 1) edges.push([i, j]);
+      for (let i = 0; i < 8; i++) {
+        for (let j = i + 1; j < 8; j++) {
+          const xor = i ^ j;
+          if (xor === 1 || xor === 2 || xor === 4) edges.push([i, j]);
         }
       }
 
-      // Exact probabilities from the FIUBA report (Table 2 / Section 4.2)
-      // Iter 0: uniform 1/8 = 12.5%
-      // Iter 1: Oracle marks |111>, Grover coin is invariant, Shift propagates minus sign to 011, 101, 110 (still 12.5%)
-      // Iter 2: From Table 2 amplitudes (0.204^2 * 2 + 0.068^2 ≈ 8.78% for non-target, 0.340^2 * 3 = 34.68% for 111)
-      const steps = [
-        {
-          badge: "Step 0 · State Preparation",
-          title: "Uniform Superposition (H⊗³)",
-          desc: "All 8 nodes start with equal probability (12.5%, amplitude 1/√8). The 3-direction coin is prepared in an equal superposition across X, Y, and Z edges.",
-          probs: {
-            "000": 12.5,
-            "001": 12.5,
-            "010": 12.5,
-            "011": 12.5,
-            100: 12.5,
-            101: 12.5,
-            110: 12.5,
-            111: 12.5,
-          },
-          neighbors: [],
-        },
-        {
-          badge: "Step 1 · First Iteration (O + G + S)",
-          title: "Oracle Marks |111⟩ & Shift Breaks Symmetry",
-          desc: "The CCZ oracle flips the phase of |111⟩. Because the coin is still uniform, Grover's coin leaves it unchanged—until the Shift operator propagates the negative phase to its 3 adjacent neighbors (|011⟩, |101⟩, |110⟩).",
-          probs: {
-            "000": 12.5,
-            "001": 12.5,
-            "010": 12.5,
-            "011": 12.5,
-            100: 12.5,
-            101: 12.5,
-            110: 12.5,
-            111: 12.5,
-          },
-          neighbors: ["011", "101", "110"],
-        },
-        {
-          badge: "Step 2 · Second Iteration (Constructive Interference)",
-          title: "Target |111⟩ Amplified to 34.68%",
-          desc: "With broken symmetry in the neighboring nodes, the second Grover coin + Shift creates constructive interference at |111⟩. Summing its 3 valid coin states (|00111⟩, |01111⟩, |10111⟩) gives 34.68%—nearly 3× the initial probability.",
-          probs: {
-            "000": 8.78,
-            "001": 8.78,
-            "010": 8.78,
-            "011": 8.78,
-            100: 8.78,
-            101: 8.78,
-            110: 8.78,
-            111: 34.68,
-          },
-          neighbors: ["011", "101", "110"],
-        },
-      ];
+      // SKW quantum state: state[pos * 3 + coin] for 8 positions x 3 coin directions
+      // Coin 0 flips bit 0 (mask 1), Coin 1 flips bit 1 (mask 2), Coin 2 flips bit 2 (mask 4)
+      const masks = [1, 2, 4];
+      let targetIdx = 7; // default |111⟩
+      let iteration = 0;
+      let state = new Float64Array(24);
+      let playing = false;
+      let playTimer = null;
 
-      let currentStep = 0;
+      function initState() {
+        const amp = 1 / Math.sqrt(24);
+        state.fill(amp);
+        iteration = 0;
+      }
 
-      // Build bar list DOM
+      // One real SKW iteration: Oracle -> Grover Coin -> Shift
+      function stepSKW() {
+        // 1. Oracle: flip sign of all coin states at targetIdx
+        for (let c = 0; c < 3; c++) {
+          state[targetIdx * 3 + c] *= -1;
+        }
+
+        // 2. Grover diffusion coin (d = 3): G = (2/3)J - I
+        for (let x = 0; x < 8; x++) {
+          const b = x * 3;
+          const avg = (state[b] + state[b + 1] + state[b + 2]) / 3;
+          state[b] = 2 * avg - state[b];
+          state[b + 1] = 2 * avg - state[b + 1];
+          state[b + 2] = 2 * avg - state[b + 2];
+        }
+
+        // 3. Conditional Shift: swap |x, c⟩ <-> |x ^ mask[c], c⟩
+        const next = new Float64Array(24);
+        for (let x = 0; x < 8; x++) {
+          for (let c = 0; c < 3; c++) {
+            const nx = x ^ masks[c];
+            next[nx * 3 + c] = state[x * 3 + c];
+          }
+        }
+        state = next;
+        iteration++;
+      }
+
+      function getProbs() {
+        const probs = new Array(8).fill(0);
+        for (let x = 0; x < 8; x++) {
+          const b = x * 3;
+          probs[x] =
+            (state[b] ** 2 + state[b + 1] ** 2 + state[b + 2] ** 2) * 100;
+        }
+        return probs;
+      }
+
+      function isNeighbor(i, t) {
+        const xor = i ^ t;
+        return xor === 1 || xor === 2 || xor === 4;
+      }
+
+      // Build bar list UI
       const barList = document.getElementById("barList");
-      const barEls = {};
+      const barEls = [];
+      const MAX_SCALE = 85; // % scale for bar track
+
       nodes.forEach((n) => {
         const row = document.createElement("div");
         row.className = "bar-row";
-        const isTarget = n.id === "111";
         row.innerHTML = `
-        <div class="bar-label ${isTarget ? "is-target" : ""}">|${n.id}⟩</div>
-        <div class="bar-track"><div class="bar-fill ${isTarget ? "is-target" : ""}" id="fill-${n.id}"></div></div>
-        <div class="bar-val ${isTarget ? "is-target" : ""}" id="val-${n.id}">0%</div>
-      `;
+          <div class="bar-label">|${n.id}⟩</div>
+          <div class="bar-track">
+            <div class="bar-fill"></div>
+            <div class="classical-line" style="left: ${(12.5 / MAX_SCALE) * 100}%"></div>
+          </div>
+          <div class="bar-val">12.5%</div>
+        `;
         barList.appendChild(row);
-        barEls[n.id] = {
-          fill: row.querySelector(`#fill-${n.id}`),
-          val: row.querySelector(`#val-${n.id}`),
-        };
+        barEls.push({
+          label: row.querySelector(".bar-label"),
+          fill: row.querySelector(".bar-fill"),
+          val: row.querySelector(".bar-val"),
+        });
       });
 
       function updateUI() {
-        const s = steps[currentStep];
-        document.getElementById("stepBadge").textContent = s.badge;
-        document.getElementById("stepTitle").textContent = s.title;
-        document.getElementById("stepDesc").textContent = s.desc;
-        document.getElementById("prevBtn").disabled = currentStep === 0;
-        document.getElementById("nextBtn").disabled =
-          currentStep === steps.length - 1;
+        const probs = getProbs();
+        const targetProb = probs[targetIdx];
+
+        document.getElementById("statIter").textContent = iteration;
+        document.getElementById("statTarget").textContent =
+          `${targetProb.toFixed(1)}%`;
+        document.getElementById("statClassic").textContent = "12.5%";
+        document.getElementById("targetSelect").value = String(targetIdx);
+
+        const note = document.getElementById("simNote");
+        if (iteration === 0) {
+          note.textContent =
+            "Uniform superposition: every node starts at 12.5%. Step forward to apply Oracle + Grover Coin + Shift.";
+        } else if (iteration === 1) {
+          note.textContent = `Oracle flipped the phase of |${nodes[targetIdx].id}⟩ and the Shift propagated that asymmetry to its 3 adjacent neighbors.`;
+        } else if (targetProb > 60) {
+          note.textContent = `Near peak constructive interference at |${nodes[targetIdx].id}⟩! Keep stepping to see quantum probability oscillation.`;
+        } else {
+          note.textContent = `Active SKW interference over |${nodes[targetIdx].id}⟩. Classical random walk remains flat at 12.5% on average.`;
+        }
 
         nodes.forEach((n) => {
-          const p = s.probs[n.id];
-          const { fill, val } = barEls[n.id];
-          // Scale width relative to 40% max for clear visual contrast
-          fill.style.width = `${Math.min((p / 40) * 100, 100)}%`;
-          val.textContent = `${p.toFixed(1)}%`;
+          const p = probs[n.idx];
+          const el = barEls[n.idx];
+          const isTarget = n.idx === targetIdx;
+          const neighbor = !isTarget && isNeighbor(n.idx, targetIdx);
 
-          fill.classList.remove("is-neighbor");
-          if (n.id !== "111" && s.neighbors.includes(n.id)) {
-            fill.classList.add("is-neighbor");
-          }
+          el.label.className = "bar-label" + (isTarget ? " is-target" : "");
+          el.fill.className =
+            "bar-fill" +
+            (isTarget ? " is-target" : neighbor ? " is-neighbor" : "");
+          el.fill.style.width = `${Math.min((p / MAX_SCALE) * 100, 100)}%`;
+          el.val.className = "bar-val" + (isTarget ? " is-target" : "");
+          el.val.textContent = `${p.toFixed(1)}%`;
         });
       }
 
-      document.getElementById("prevBtn").addEventListener("click", () => {
-        if (currentStep > 0) {
-          currentStep--;
-          updateUI();
+      // Controls
+      const playBtn = document.getElementById("playBtn");
+      function togglePlay() {
+        playing = !playing;
+        playBtn.textContent = playing ? "Pause" : "Play";
+        if (playing) {
+          playTimer = setInterval(() => {
+            stepSKW();
+            updateUI();
+          }, 900);
+        } else {
+          clearInterval(playTimer);
         }
+      }
+
+      playBtn.addEventListener("click", togglePlay);
+
+      document.getElementById("stepBtn").addEventListener("click", () => {
+        if (playing) togglePlay();
+        stepSKW();
+        updateUI();
       });
 
-      document.getElementById("nextBtn").addEventListener("click", () => {
-        if (currentStep < steps.length - 1) {
-          currentStep++;
-          updateUI();
-        }
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (playing) togglePlay();
+        initState();
+        updateUI();
       });
 
-      // 3D Canvas rendering
+      document
+        .getElementById("targetSelect")
+        .addEventListener("change", (e) => {
+          targetIdx = Number(e.target.value);
+          initState();
+          updateUI();
+        });
+
+      // 3D Canvas rendering + click-to-select node
       const canvas = document.getElementById("cubeCanvas");
       const ctx = canvas.getContext("2d");
       let rotX = 0.42;
       let rotY = -0.6;
       let dragging = false;
+      let moved = false;
       let lastX = 0,
         lastY = 0;
+      let lastProjected = [];
 
       function resize() {
         const rect = canvas.parentElement.getBoundingClientRect();
@@ -488,31 +618,54 @@
 
       canvas.addEventListener("pointerdown", (e) => {
         dragging = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
-      });
-      window.addEventListener("pointerup", () => (dragging = false));
-      window.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        rotY += (e.clientX - lastX) * 0.008;
-        rotX += (e.clientY - lastY) * 0.008;
+        moved = false;
         lastX = e.clientX;
         lastY = e.clientY;
       });
 
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+        rotY += dx * 0.008;
+        rotX += dy * 0.008;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) {
+          // Check if user clicked on a node
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          for (let i = lastProjected.length - 1; i >= 0; i--) {
+            const p = lastProjected[i];
+            if (Math.hypot(mx - p.x, my - p.y) <= p.radius + 8) {
+              targetIdx = p.idx;
+              initState();
+              updateUI();
+              break;
+            }
+          }
+        }
+      });
+
       function project(p, w, h) {
-        // Rotate Y
         const cosY = Math.cos(rotY),
           sinY = Math.sin(rotY);
         let x = p.x * cosY - p.z * sinY;
         let z = p.x * sinY + p.z * cosY;
-        // Rotate X
+
         const cosX = Math.cos(rotX),
           sinX = Math.sin(rotX);
         let y = p.y * cosX - z * sinX;
         z = p.y * sinX + z * cosX;
 
-        const scale = Math.min(w, h) * 0.28;
+        const scale = Math.min(w, h) * 0.27;
         const fov = 4.2 / (4.2 + z);
         return { x: w / 2 + x * scale * fov, y: h / 2 - y * scale * fov, z };
       }
@@ -522,66 +675,75 @@
         const h = canvas.height / devicePixelRatio;
         ctx.clearRect(0, 0, w, h);
 
-        if (!dragging) rotY += 0.0025;
+        if (!dragging) rotY += 0.0022;
 
-        const projected = nodes.map((n) => ({ ...n, ...project(n, w, h) }));
-        const s = steps[currentStep];
+        const isDark =
+          document.body.classList.contains("dark") ||
+          document.documentElement.getAttribute("data-theme") === "dark" ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches &&
+            !document.body.classList.contains("light"));
+
+        const probs = getProbs();
+        const projected = nodes.map((n) => {
+          const p = project(n, w, h);
+          const radius = 10 + (probs[n.idx] / 70) * 18;
+          return { ...n, ...p, radius, prob: probs[n.idx] };
+        });
 
         // Draw edges
         edges.forEach(([i, j]) => {
           const a = projected[i],
             b = projected[j];
-          const touchesTarget = a.id === "111" || b.id === "111";
+          const touchesTarget = a.idx === targetIdx || b.idx === targetIdx;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle =
-            touchesTarget && currentStep >= 1
-              ? "rgba(244, 63, 94, 0.45)"
-              : "#374151";
-          ctx.lineWidth = touchesTarget && currentStep >= 1 ? 2 : 1.2;
+          ctx.strokeStyle = touchesTarget
+            ? "rgba(225, 29, 72, 0.45)"
+            : "rgba(128, 128, 128, 0.35)";
+          ctx.lineWidth = touchesTarget ? 2 : 1.2;
           ctx.stroke();
         });
 
-        // Depth-sort nodes so front nodes render over back nodes
+        // Depth-sort nodes back-to-front
         projected.sort((a, b) => b.z - a.z);
+        lastProjected = projected;
 
         projected.forEach((n) => {
-          const prob = s.probs[n.id];
-          const isTarget = n.id === "111";
-          const isNeighbor = !isTarget && s.neighbors.includes(n.id);
-          const radius = 10 + (prob / 35) * 18;
+          const isTarget = n.idx === targetIdx;
+          const neighbor = !isTarget && isNeighbor(n.idx, targetIdx);
 
           ctx.beginPath();
-          ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
           if (isTarget) {
-            ctx.fillStyle = "#f43f5e";
-            ctx.shadowColor = "rgba(244, 63, 94, 0.6)";
-            ctx.shadowBlur = currentStep === 2 ? 22 : 10;
-          } else if (isNeighbor) {
-            ctx.fillStyle = "#f59e0b";
-            ctx.shadowColor = "rgba(245, 158, 11, 0.4)";
-            ctx.shadowBlur = 10;
+            ctx.fillStyle = "#e11d48";
+            ctx.shadowColor = "rgba(225, 29, 72, 0.55)";
+            ctx.shadowBlur = iteration > 0 ? 18 : 8;
+          } else if (neighbor) {
+            ctx.fillStyle = "#d97706";
+            ctx.shadowBlur = 0;
           } else {
-            ctx.fillStyle = "#38bdf8";
+            ctx.fillStyle = "#0284c7";
             ctx.shadowBlur = 0;
           }
           ctx.fill();
           ctx.shadowBlur = 0;
 
-          ctx.fillStyle = "#f3f4f6";
-          ctx.font = "600 12px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillStyle = isDark ? "#f3f4f6" : "#111827";
+          ctx.font =
+            "600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace";
           ctx.textAlign = "center";
-          ctx.fillText(`|${n.id}⟩`, n.x, n.y - radius - 6);
+          ctx.fillText(`|${n.id}⟩`, n.x, n.y - n.radius - 6);
 
-          ctx.fillStyle = "#0b0f19";
-          ctx.font = "700 10px -apple-system, sans-serif";
-          ctx.fillText(`${Math.round(prob)}%`, n.x, n.y + 3.5);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 9.5px -apple-system, sans-serif";
+          ctx.fillText(`${Math.round(n.prob)}%`, n.x, n.y + 3.5);
         });
 
         requestAnimationFrame(draw);
       }
 
+      initState();
       updateUI();
       draw();
     </script>
