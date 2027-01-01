@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report: EMG Embedded System — Luciana Falcon</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦅</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles.css" />
+
+    <style>
+      .report-container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 1.5rem 3rem;
+      }
+
+      .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid var(--border, #e5e2dc);
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .report-header .brand {
+        font-family: "Newsreader", serif;
+        font-size: 1.35rem;
+        text-decoration: none;
+        color: var(--text, #1c1b18);
+      }
+
+      .report-nav {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .report-nav a {
+        text-decoration: none;
+        color: var(--muted, #66635b);
+        font-size: 0.92rem;
+      }
+
+      .report-nav a.active,
+      .report-nav a:hover {
+        color: var(--text, #1c1b18);
+      }
+
+      .report-hero {
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr);
+        gap: 2.75rem;
+        padding: 2rem 0 1.75rem;
+        border-bottom: 1px solid var(--border, #e5e2dc);
+        margin-bottom: 2.25rem;
+        align-items: start;
+      }
+
+      .back-link {
+        font-size: 0.85rem;
+        color: var(--muted, #66635b);
+        text-decoration: none;
+      }
+
+      .back-link:hover {
+        color: var(--text, #1c1b18);
+      }
+
+      .report-title {
+        font-family: "Newsreader", serif;
+        font-weight: 400;
+        font-size: clamp(2rem, 3.2vw, 2.65rem);
+        line-height: 1.15;
+        margin: 0 0 0.6rem;
+      }
+
+      .report-subtitle {
+        font-size: 1rem;
+        color: var(--muted, #57544d);
+        margin: 0 0 0.6rem;
+        line-height: 1.5;
+      }
+
+      .report-meta {
+        font-size: 0.82rem;
+        color: var(--muted, #767269);
+      }
+
+      .report-grid {
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr);
+        gap: 2.75rem;
+        align-items: start;
+      }
+
+      .report-toc {
+        position: sticky;
+        top: 1.75rem;
+        font-size: 0.85rem;
+        line-height: 1.55;
+      }
+
+      .report-toc strong {
+        display: block;
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted, #767269);
+        margin-bottom: 0.65rem;
+      }
+
+      .report-toc ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .report-toc li {
+        margin-bottom: 0.25rem;
+      }
+
+      .report-toc a {
+        display: block;
+        padding: 0.18rem 0 0.18rem 0.75rem;
+        border-left: 2px solid transparent;
+        color: var(--muted, #6b675e);
+        text-decoration: none;
+        transition: all 0.15s ease;
+      }
+
+      .report-toc a:hover,
+      .report-toc a.toc-active {
+        color: var(--text, #1c1b18);
+        border-left-color: var(--text, #1c1b18);
+        font-weight: 500;
+      }
+
+      .report-body {
+        max-width: 800px;
+        font-size: 0.97rem;
+        line-height: 1.75;
+      }
+
+      .report-body h2 {
+        font-family: "Newsreader", serif;
+        font-weight: 500;
+        font-size: 1.6rem;
+        margin: 2.5rem 0 0.85rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid var(--border, #e5e2dc);
+        scroll-margin-top: 1.5rem;
+      }
+
+      .report-body h2:first-of-type {
+        margin-top: 0;
+      }
+
+      .report-body h3 {
+        font-family: "DM Sans", sans-serif;
+        font-weight: 500;
+        font-size: 1.12rem;
+        margin: 1.75rem 0 0.6rem;
+        scroll-margin-top: 1.5rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        margin: 1.25rem 0;
+      }
+
+      .report-body table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      .report-body th,
+      .report-body td {
+        border: 1px solid var(--border, #dcd8d0);
+        padding: 0.55rem 0.75rem;
+        text-align: left;
+      }
+
+      .report-body th {
+        background: rgba(128, 128, 128, 0.07);
+        font-weight: 500;
+      }
+
+      .fig-card {
+        margin: 1.65rem 0;
+        padding: 0.75rem;
+        border: 1px solid var(--border, #e2ded6);
+        border-radius: 8px;
+        background: var(--card-bg, rgba(255, 255, 255, 0.45));
+        text-align: center;
+      }
+
+      .fig-card img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        border-radius: 4px;
+      }
+
+      .fig-card figcaption {
+        font-size: 0.82rem;
+        color: var(--muted, #66635b);
+        margin-top: 0.55rem;
+        line-height: 1.4;
+      }
+
+      .code-inline {
+        font-family: monospace;
+        font-size: 0.88em;
+        background: rgba(128, 128, 128, 0.1);
+        padding: 0.12rem 0.35rem;
+        border-radius: 4px;
+      }
+
+      @media (max-width: 900px) {
+        .report-hero,
+        .report-grid {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+        .report-toc {
+          position: static;
+          padding: 1rem 1.25rem;
+          border: 1px solid var(--border, #e2ded6);
+          border-radius: 8px;
+        }
+        .report-toc a {
+          border-left: none;
+          padding-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="report-container">
+      <header class="report-header">
+        <a href="../index.html" class="brand">Luciana Falcon</a>
+        <nav class="report-nav">
+          <a href="../index.html" class="active">Projects</a>
+          <a href="../about.html">About</a>
+        </nav>
+      </header>
+
+      <div class="report-hero">
+        <div>
+          <a href="project-emg.html" class="back-link">← Back to project</a>
+        </div>
+        <div>
+          <h1 class="report-title">EMG Embedded System</h1>
+          <p class="report-subtitle">
+            Real-time muscle activity monitoring using STM32 + AD8232 Module +
+            ESP32 + Web Interface.
+          </p>
+          <div class="report-meta">By Luciana B. Falcon, 2026</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <!-- ÍNDICE FIJO -->
+        <aside class="report-toc" aria-label="Report contents">
+          <strong>Contents</strong>
+          <ul>
+            <li>
+              <a href="#overview" class="toc-active"
+                >1. Overview & Architecture</a
+              >
+            </li>
+            <li><a href="#features">2. Key Features</a></li>
+            <li><a href="#hardware">3. Hardware & Software</a></li>
+            <li><a href="#processing">4. Signal Processing</a></li>
+            <li><a href="#monitoring">5. Live Web Monitoring</a></li>
+            <li><a href="#performance">6. Performance</a></li>
+            <li><a href="#applications">7. Applications</a></li>
+          </ul>
+        </aside>
+
+        <!-- CONTENIDO -->
+        <main class="report-body">
+          <h2 id="overview">1. Overview & Architecture</h2>
+          <p>
+            This project implements a complete embedded system for
+            <strong>EMG (Electromyography)</strong> signal acquisition and
+            processing, using non-invasive surface electrodes. The system
+            captures muscle activity, processes it in real time, and streams the
+            results both locally (16x2 LCD) and remotely (web interface via
+            WiFi).
+          </p>
+          <figure class="fig-card">
+            <img
+              src="diagrama_bloques_emg.png"
+              alt="Block diagram of the EMG interface system"
+            />
+            <figcaption>
+              Figure 1: Block diagram of the EMG interface system.
+            </figcaption>
+          </figure>
+
+          <h2 id="features">2. Key Features</h2>
+          <ul>
+            <li>2-channel EMG acquisition</li>
+            <li>Real-time signal processing (moving average + hysteresis)</li>
+            <li>Low latency detection (&lt; 50 ms)</li>
+            <li>Wireless data streaming via ESP32 (WiFi + WebSocket)</li>
+            <li>Local visualization on 16x2 LCD</li>
+            <li>Threshold alert system (buzzer)</li>
+            <li>Guided calibration routine</li>
+            <li>Ultra low CPU usage (~7.29%)</li>
+          </ul>
+
+          <h2 id="hardware">3. Hardware & Software</h2>
+          <h3>Hardware</h3>
+          <ul>
+            <li>STM32 NUCLEO-F103RB</li>
+            <li>AD8232 EMG sensor (x2)</li>
+            <li>ESP32 (WiFi module)</li>
+            <li>LCD 16x2 display</li>
+            <li>Electrodes (surface EMG)</li>
+            <li>Buzzer + keypad</li>
+          </ul>
+
+          <h3>Software & Technologies</h3>
+          <ul>
+            <li>
+              <strong>C (bare-metal)</strong> – STM32 firmware (<span
+                class="code-inline"
+                >/tdse-tp3_04-interactive_menu-main</span
+              >)
+            </li>
+            <li><strong>UART communication</strong> – STM32 ↔ ESP32</li>
+            <li>
+              <strong>Arduino framework</strong> – ESP32 (<span
+                class="code-inline"
+                >/esp32_emg_wifi.ino</span
+              >)
+            </li>
+            <li><strong>WebSocket protocol</strong> – real-time streaming</li>
+            <li>
+              <strong>HTML + JavaScript</strong> – live monitoring dashboard
+              (<span class="code-inline">/emg_dashboard.html</span>)
+            </li>
+          </ul>
+
+          <h2 id="processing">4. Signal Processing</h2>
+          <ul>
+            <li>ADC sampling &ge; 1 kHz</li>
+            <li>Sliding window average (8 samples)</li>
+            <li>Noise reduction via smoothing</li>
+            <li>Threshold detection with hysteresis</li>
+            <li>User-calibrated activation levels</li>
+          </ul>
+
+          <h2 id="monitoring">5. Live Web Monitoring</h2>
+          <p>
+            The system streams both EMG channels wirelessly to a real-time web
+            interface over WebSocket, allowing immediate visualization of muscle
+            contractions alongside the local LCD readout.
+          </p>
+          <figure class="fig-card">
+            <img
+              src="emg_live_monitor.png"
+              alt="EMG Live Monitor web interface"
+            />
+            <figcaption>
+              Figure 2: "EMG Live Monitor" web page showing both channels in
+              real time. The ascending peak in EMG 1 corresponds to a correctly
+              detected muscle contraction. The descending peaks in both channels
+              are WebSocket reconnection artifacts, not EMG signal artifacts.
+            </figcaption>
+          </figure>
+
+          <h2 id="performance">6. Performance</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Measured Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>CPU Load</strong></td>
+                  <td>~7.29%</td>
+                </tr>
+                <tr>
+                  <td><strong>Power Consumption</strong></td>
+                  <td>~14.5 mA</td>
+                </tr>
+                <tr>
+                  <td><strong>Detection Latency</strong></td>
+                  <td>&lt; 50 ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="applications">7. Applications</h2>
+          <ul>
+            <li>Human-machine interfaces</li>
+            <li>Rehabilitation systems</li>
+            <li>Prosthetic control</li>
+            <li>Muscle activity monitoring</li>
+            <li>Embedded biomedical devices</li>
+          </ul>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
