@@ -441,8 +441,8 @@ body.night .lang-select {
 .video-wrapper {
   position: relative;
   width: 100%;
-  max-width: 280px; /* En vez de ocupar toda la columna, probá entre 260px y 300px */
-  margin: 0 auto; /* Lo centra dentro de la columna derecha */
+  max-width: 340px; /* Antes 280px: probá entre 320px y 360px */
+  margin: 0 auto;
   border-radius: 16px;
   overflow: hidden;
 }
